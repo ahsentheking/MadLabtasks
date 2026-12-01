@@ -55,4 +55,25 @@ class EventsNotifier extends Notifier<List<Event>> {
   void removeEvent(int id) {
     state = state.where((event) => event.id != id).toList();
   }
+  void toggleFavourite(int id) {
+  state = state.map((event) {
+    if (event.id == id) {
+      return Event(
+        id: event.id,
+        title: event.title,
+        description: event.description,
+        category: event.category,
+        date: event.date,
+        time: event.time,
+        society: event.society,
+        location: event.location,
+        availableSeats: event.availableSeats,
+        icon: event.icon,
+        isFavorite: !event.isFavorite,
+      );
+    }
+
+    return event;
+  }).toList();
+}
 }

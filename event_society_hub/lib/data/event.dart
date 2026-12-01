@@ -12,6 +12,7 @@ class Event {
   final String location;
   final int availableSeats;
   final IconData icon;
+  final bool isFavorite;
 
   Event({
     required this.id,
@@ -24,5 +25,6 @@ class Event {
     required this.location,
     required this.availableSeats,
     required this.icon,
+    this.isFavorite = false,
   });
 }

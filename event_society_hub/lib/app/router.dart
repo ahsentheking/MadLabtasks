@@ -17,7 +17,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-
+import '../presentation/screens/my_events_screen.dart';
 import '../presentation/screens/student_home_screen.dart';
 import '../presentation/screens/event_details_screen.dart';
 import '../presentation/screens/login_screen.dart';
@@ -114,15 +114,12 @@ GoRoute(
     ),
 
     // My Events placeholder
-    GoRoute(
-      path: '/my-events',
-      builder: (context, state) => Scaffold(
-        appBar: AppBar(title: const Text('My Events')),
-        body: const Center(
-          child: Text('My Registered Events'),
-        ),
-      ),
-    ),
+   // My Favourite Events Screen
+GoRoute(
+  path: '/my-events',
+  builder: (context, state) =>
+      const MyEventsScreen(),
+),
 
     // Settings placeholder
     GoRoute(

@@ -8,12 +8,16 @@ class AppCard extends StatelessWidget {
     this.subtitle,
     this.icon = Icons.event,
     this.onTap,
+    this.isFavorite = false,
+    this.onFavoriteTap,
   });
 
   final String title;
   final String? subtitle;
   final IconData icon;
   final VoidCallback? onTap;
+  final bool isFavorite;
+  final VoidCallback? onFavoriteTap;
 
   @override
   Widget build(BuildContext context) {
@@ -27,10 +31,20 @@ class AppCard extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        subtitle: subtitle == null
-            ? null
-            : Text(subtitle!),
-        trailing: const Icon(Icons.chevron_right),
+        subtitle: subtitle == null ? null : Text(subtitle!),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onPressed: onFavoriteTap,
+              icon: Icon(
+                isFavorite ? Icons.favorite : Icons.favorite_border,
+                color: isFavorite ? Colors.red : Colors.grey,
+              ),
+            ),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
         onTap: onTap,
       ),
     );
