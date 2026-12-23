@@ -8,43 +8,44 @@ class AppCard extends StatelessWidget {
     this.subtitle,
     this.icon = Icons.event,
     this.onTap,
-    this.isFavorite = false,
-    this.onFavoriteTap,
   });
 
   final String title;
   final String? subtitle;
   final IconData icon;
   final VoidCallback? onTap;
-  final bool isFavorite;
-  final VoidCallback? onFavoriteTap;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        leading: Icon(icon, size: 30),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 6,
+        ),
+        leading: Icon(
+          icon,
+          size: 30,
+          color: theme.colorScheme.primary,
+        ),
         title: Text(
           title,
-          style: const TextStyle(
+          style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
-        subtitle: subtitle == null ? null : Text(subtitle!),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              onPressed: onFavoriteTap,
-              icon: Icon(
-                isFavorite ? Icons.favorite : Icons.favorite_border,
-                color: isFavorite ? Colors.red : Colors.grey,
+        subtitle: subtitle == null
+            ? null
+            : Text(
+                subtitle!,
+                style: theme.textTheme.bodyMedium,
               ),
-            ),
-            const Icon(Icons.chevron_right),
-          ],
-        ),
+        trailing: onTap == null
+            ? null
+            : const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
     );

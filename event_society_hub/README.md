@@ -1,121 +1,132 @@
-q# Event & Society Hub
 
-**Team Members:**
-- Abdul Rehman
-- Rafay Sultan
-- Ahsan Rasheed
+# Event & Society Hub
 
-**Semester:** 8th
+A Flutter-based university event and society management application developed as part of the CS442 Mobile Application Development course.
 
-## 1. Project Introduction
+## Team Members
 
-Event & Society Hub is a Flutter-based application designed to help students explore university events and manage event-related activities.
+| Name | Semester |
+|---|---|
+| Abdul Rehman | 8th |
+| Rafay Sultan | 8th |
+| Ahsan Rasheed | 8th |
 
-Students can view events, search and filter events, save favourite events, and explore event details. Society administrators can create and manage events.
+## Project Overview
 
-## 2. Technologies Used
+Event & Society Hub provides a platform for university students and administrators to explore university societies, discover events, manage event registrations, view attendance QR codes, and manage university activities.
+
+The application includes student, society administrator, and super administrator interfaces.
+
+## Technologies Used
 
 - Flutter
 - Dart
-- Riverpod (State Management)
-- GoRouter (Navigation)
+- Riverpod
+- GoRouter
+- QR Flutter
+- Mobile Scanner
 
-## 3. Main Features
+## Main Features
 
-### Student Features
-- View available university events.
-- Search events by name.
-- Filter events by category.
-- View detailed event information.
-- Add and remove favourite events.
-- View favourite events in My Events.
-- Responsive student home screen.
+- Student login and signup screens
+- Student dashboard
+- Browse and explore university societies
+- View event details
+- Create and edit events
+- Manage university events
+- Report events
+- Manage users and society applications
+- QR code generation and scanning
+- Attendance management and reports
+- Student profile and settings
+- Notifications
 
-### Society Admin Features
-- Create new events.
-- Enter event title and description.
-- Select event category.
-- Choose event date.
-- Enter event location.
-- Set maximum participants.
-- Delete events with confirmation.
+## Event Map
 
-### Form Validation
-- Required fields cannot be empty.
-- Event date must be selected.
-- Participant limit must be a valid positive number.
-- Error messages are displayed for invalid input.
+The following table describes the user actions available on each screen and their expected responses.
 
-### Responsive Design
-The application layout has been tested at the following screen widths:
+| Screen | User Action | Expected Result |
+|---|---|---|
+| Login | Tap Login | Navigate to Student Home |
+| Login | Tap Sign Up | Open Signup Screen |
+| Login | Tap Forgot Password | Display recovery message |
+| Signup | Tap Create Account | Display demo account message and return to Login |
+| Signup | Tap Login | Navigate to Login |
+| Student Home | Search events | Filter events by title or society |
+| Student Home | Select category | Filter events by category |
+| Student Home | Tap event | Open Event Details |
+| Event Details | Tap Register | Display registration message |
+| Event Details | Tap Report Event | Open Report Event Screen |
+| Create Event | Enter event details and save | Validate and add event |
+| Edit Event | Update event details | Update selected event |
+| Society Admin Dashboard | Tap Edit | Open event editing screen |
+| Society Admin Dashboard | Tap Delete | Confirm and delete event |
+| Society Admin Dashboard | Tap Quick Action | Navigate to the selected management screen |
+| Super Admin Dashboard | Tap Review | Display review message |
+| Reported Events | Tap report | Open Report Details |
+| Reported Events | Dismiss or Remove | Update the report list |
+| Report Details | Change status | Update report status |
+| User Management | Search users | Filter user list |
+| User Management | Activate or Suspend | Change user status |
+| Society Applications | Approve or Reject | Update application status |
+| Society Applications | View Details | Open Application Details |
+| Society Admin Management | Activate or Suspend | Change admin status |
+| Application Details | Approve or Reject | Update application status |
+| QR Scanner | Scan QR code | Display scanned information |
+| QR Scanner | Scan Again | Restart scanner |
+| Attendance Management | Mark Present | Update attendance status |
+| Attendance Report | View report | Display attendance summary |
+| Student Profile | Tap Edit Profile | Open Edit Profile |
+| Student Profile | Tap My Events | Open registered events |
+| Student Profile | Tap Settings | Open Settings |
+| Student Profile | Tap Help & Support | Open Help & Support |
+| Student Profile | Tap Logout | Navigate to Login |
+| Edit Profile | Save Changes | Display success message |
+| My Events | View QR Code | Open My QR Code |
+| My Events | Cancel Registration | Confirm cancellation |
+| Settings | Change settings | Update available local settings |
+| Help & Support | Use support options | Display available help actions |
+| My QR Code | Select event | Display selected event QR code |
+| Notifications | Tap notification | Mark notification as read |
+| Notifications | Tap Read All | Mark all notifications as read |
+| Societies | Tap society | Open Society Details |
+| Societies | Tap Join Society | Display join request message |
 
-| Device | Screen Width |
-|---|---:|
-| Mobile | 360 px |
-| Tablet | 600 px |
-| Desktop | 1000 px |
+## Layout and Responsiveness
 
-## 4. Screens Included
+The application follows a consistent layout approach:
 
-- Login Screen
-- Signup Screen
-- Student Home Screen
-- Event Details Screen
-- Create Event Screen
-- My Favourite Events Screen
+- SafeArea is used to protect content from system UI.
+- Main content is centered using Align.
+- Content width is limited to 600 pixels on wider screens.
+- Consistent spacing is used throughout the application.
+- Theme-based typography and colors are used.
+- Scrollable layouts are used for longer screens.
+- Cards and buttons provide consistent visual styling.
 
-## 5. Screenshots
+## Shared State Management
 
-Add screenshots of your application in this section.
+Riverpod is used to manage the shared event list.
 
-Suggested screenshots:
-- Login Screen
-- Student Home Screen
-- Event Details Screen
-- Create Event Screen
-- Favourite Events Screen
-- Mobile Responsive Layout
-- Desktop Responsive Layout
+The EventsNotifier supports:
 
-You can create a folder named `screenshots` in the project directory and place your screenshots there.
+- Adding events
+- Updating events
+- Deleting events
+- Watching event state across screens
 
-## 6. How to Run the Project
+## Running the Project
 
-Make sure Flutter is installed on your computer.
-
-Open the project folder in the terminal and run:
+1. Install Flutter SDK.
+2. Clone or download this repository.
+3. Open the project in VS Code.
+4. Run the following commands:
 
 ```bash
 flutter pub get
+flutter run
 ```
 
-Run the application in Chrome:
+## Project Note
 
-```bash
-flutter run -d chrome
-```
-
-Check the project for errors:
-
-```bash
-flutter analyze
-```
-
-## 7. Project Structure
-
-```text
-lib/
-├── data/
-├── presentation/
-│   ├── screens/
-│   └── widgets/
-└── main.dart
-```
-
-## 8. State Management
-
-Riverpod is used to manage event data and update the application interface when events are added, deleted, or marked as favourites.
-
-## 9. Conclusion
-
-Event & Society Hub provides a simple and responsive platform for university students to explore and manage events. The application focuses on easy navigation, event management, form validation, and responsive user interface design.
+This is an academic demonstration project. Some features use sample data and local state rather than a live backend or authentication service.

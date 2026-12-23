@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "508921891708",
+    "project_id": "event-society-hub",
+    "storage_bucket": "event-society-hub.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:508921891708:android:223b9f2d16aa3d0cdfb2f9",
+        "android_client_info": {
+          "package_name": "com.example.event_society_hub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCpnvyBn9Qz0VrPYzXHLpT4rEEBYyijKCU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

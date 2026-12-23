@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/events_provider.dart';
+import '../../providers/events_provider.dart';
 import '../widgets/app_card.dart';
 import '../widgets/section_title.dart';
 
@@ -17,316 +17,282 @@ class StudentHomeScreen extends ConsumerStatefulWidget {
 
 class _StudentHomeScreenState
     extends ConsumerState<StudentHomeScreen> {
-
   String searchQuery = '';
   String selectedCategory = 'All';
 
+  final List<String> categories = [
+    'All',
+    'Technology',
+    'Sports',
+    'Education',
+    'Entertainment',
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final events = ref.watch(eventsProvider);
+    final eventsAsync = ref.watch(firestoreEventsProvider);
+    final theme = Theme.of(context);
 
-    final filteredEvents = events.where((event) {
-      final matchesSearch =
-          event.title.toLowerCase().contains(
-                searchQuery.toLowerCase(),
-              ) ||
-          event.society.toLowerCase().contains(
-                searchQuery.toLowerCase(),
-              );
-
-      final matchesCategory =
-          selectedCategory == 'All' ||
-          event.category == selectedCategory;
-
-      return matchesSearch && matchesCategory;
-    }).toList();
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Event & Society Hub',
-          style: TextStyle(fontWeight: FontWeight.bold),
+    return eventsAsync.when(
+      loading: () => Scaffold(
+        appBar: AppBar(
+          title: const Text('Event & Society Hub'),
+          centerTitle: true,
         ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('No new notifications'),
-                ),
-              );
-            },
-            icon: const Icon(Icons.notifications_outlined),
-          ),
-        ],
+        body: const Center(
+          child: CircularProgressIndicator(),
+        ),
       ),
 
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final screenWidth = constraints.maxWidth;
-
-          final horizontalPadding =
-              screenWidth < 600 ? 16.0 : 24.0;
-
-          final contentWidth =
-              screenWidth >= 1000 ? 1100.0 : screenWidth;
-
-          final isDesktop = screenWidth >= 1000;
-
-          return Center(
-            child: SizedBox(
-              width: contentWidth,
-              child: ListView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: horizontalPadding,
-                  vertical: 16,
+      error: (error, stackTrace) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Event & Society Hub'),
+          centerTitle: true,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.error_outline,
+                  size: 50,
+                  color: Colors.red,
                 ),
-                children: [
+                const SizedBox(height: 16),
+                Text(
+                  'Could not load events',
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  error.toString(),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    ref.invalidate(firestoreEventsProvider);
+                  },
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
 
-                  const SizedBox(height: 12),
+      data: (events) {
+        final filteredEvents = events.where((event) {
+          final matchesSearch =
+              event.title.toLowerCase().contains(
+                    searchQuery.toLowerCase(),
+                  ) ||
+              event.society.toLowerCase().contains(
+                    searchQuery.toLowerCase(),
+                  );
 
-                  // Admin access buttons
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 10,
-                    children: [
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          context.push('/society-admin');
-                        },
-                        icon: const Icon(
-                          Icons.admin_panel_settings,
-                        ),
-                        label: const Text(
-                          'Open Society Admin Dashboard',
-                        ),
+          final matchesCategory =
+              selectedCategory == 'All' ||
+              event.category == selectedCategory;
+
+          return matchesSearch && matchesCategory;
+        }).toList();
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Event & Society Hub'),
+            centerTitle: true,
+            actions: [
+              IconButton(
+                tooltip: 'Refresh Events',
+                onPressed: () {
+                  ref.invalidate(firestoreEventsProvider);
+                },
+                icon: const Icon(Icons.refresh),
+              ),
+              IconButton(
+                tooltip: 'Notifications',
+                onPressed: () {
+                  context.push('/notifications');
+                },
+                icon: const Icon(Icons.notifications_outlined),
+              ),
+            ],
+          ),
+
+          body: SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 600,
+                ),
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    const SizedBox(height: 8),
+
+                    // Welcome Section
+                    Text(
+                      'Hello, Student!',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          context.push('/super-admin');
-                        },
-                        icon: const Icon(
-                          Icons.admin_panel_settings,
-                        ),
-                        label: const Text(
-                          'Open Super Admin Dashboard',
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Welcome section
-                  const Text(
-                    'Hello, Student!',
-                    style: TextStyle(
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
                     ),
-                  ),
 
-                  const SizedBox(height: 5),
+                    const SizedBox(height: 8),
 
-                  const Text(
-                    'Discover events happening at your university.',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Search field
-                  TextField(
-                    onChanged: (value) {
-                      setState(() {
-                        searchQuery = value;
-                      });
-                    },
-                    decoration: InputDecoration(
-                      hintText: 'Search events...',
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                    Text(
+                      'Discover events happening at your university.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                  ),
 
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 24),
 
-                  // Categories
-                  const SectionTitle(title: 'Categories'),
-
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      'All',
-                      'Technology',
-                      'Sports',
-                      'Education',
-                      'Entertainment',
-                      'Arts',
-                    ].map((category) {
-                      return ChoiceChip(
-                        label: Text(category),
-                        selected:
-                            selectedCategory == category,
-                        onSelected: (selected) {
-                          setState(() {
-                            selectedCategory = category;
-                          });
-                        },
-                      );
-                    }).toList(),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Upcoming events
-                  const SectionTitle(
-                    title: 'Upcoming Events',
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // Empty state
-                  if (filteredEvents.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Center(
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.event_busy,
-                              size: 65,
-                              color: Colors.grey.shade400,
-                            ),
-                            const SizedBox(height: 16),
-                            const Text(
-                              'No Events Found',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'There are no events matching your search or category.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.grey,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            OutlinedButton(
-                              onPressed: () {
-                                setState(() {
-                                  searchQuery = '';
-                                  selectedCategory = 'All';
-                                });
-                              },
-                              child: const Text('Clear Filters'),
-                            ),
-                          ],
+                    // Search Events
+                    TextField(
+                      onChanged: (value) {
+                        setState(() {
+                          searchQuery = value;
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Search events...',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                    )
+                    ),
 
-                  // Desktop event cards
-                  else if (isDesktop)
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics:
-                          const NeverScrollableScrollPhysics(),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 12,
-                        mainAxisExtent: 120,
-                      ),
-                      itemCount: filteredEvents.length,
-                      itemBuilder: (context, index) {
-                        final event = filteredEvents[index];
+                    const SizedBox(height: 24),
+
+                    // Categories
+                    const SectionTitle(
+                      title: 'Categories',
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: categories.map((category) {
+                        return ChoiceChip(
+                          label: Text(category),
+                          selected: selectedCategory == category,
+                          onSelected: (selected) {
+                            setState(() {
+                              selectedCategory = category;
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Upcoming Events
+                    SectionTitle(
+                      title: 'Upcoming Events',
+                      trailing: '${filteredEvents.length} Events',
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    if (filteredEvents.isEmpty)
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.event_busy,
+                                size: 45,
+                                color: theme.colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                events.isEmpty
+                                    ? 'No events available yet'
+                                    : 'No events found',
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                events.isEmpty
+                                    ? 'New events will appear here when societies add them.'
+                                    : 'Try another search or select a different category.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      ...filteredEvents.map((event) {
+                        final index = events.indexOf(event);
 
                         return AppCard(
                           title: event.title,
-                          subtitle:
-                              '${event.date} • ${event.society}',
+                          subtitle: '${event.date} • ${event.society}',
                           icon: event.icon,
-
-                          isFavorite: event.isFavorite,
-                          onFavoriteTap: () {
-                            ref.read(eventsProvider.notifier)
-                                .toggleFavourite(event.id);
-                          },
-
                           onTap: () {
-                            context.push('/event/${event.id}');
-                          },
+  context.push(
+    '/event',
+    extra: event,
+  );
+},
                         );
-                      },
-                    )
+                      }),
 
-                  // Mobile and tablet event cards
-                  else
-                    ...filteredEvents.map((event) {
-                      return AppCard(
-                        title: event.title,
-                        subtitle:
-                            '${event.date} • ${event.society}',
-                        icon: event.icon,
-
-                        isFavorite: event.isFavorite,
-                        onFavoriteTap: () {
-                          ref.read(eventsProvider.notifier)
-                              .toggleFavourite(event.id);
-                        },
-
-                        onTap: () {
-                          context.push('/event/${event.id}');
-                        },
-                      );
-                    }),
-                ],
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
             ),
-          );
-        },
-      ),
+          ),
 
-      // Bottom navigation
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        onDestinationSelected: (index) {
-          if (index == 1) {
-            context.push('/my-events');
-          } else if (index == 2) {
-            context.push('/societies');
-          } else if (index == 3) {
-            context.push('/profile');
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: 0,
+            onDestinationSelected: (index) {
+              if (index == 1) {
+                context.push('/my-events');
+              } else if (index == 2) {
+                context.push('/societies');
+              } else if (index == 3) {
+                context.push('/profile');
+              }
+            },
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.event_note),
+                label: 'My Events',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.groups_outlined),
+                label: 'Societies',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                label: 'Profile',
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.event_note),
-            label: 'My Events',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            label: 'Societies',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Profile',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

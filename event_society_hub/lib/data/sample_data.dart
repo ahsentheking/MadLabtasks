@@ -1,7 +1,10 @@
 
 import 'package:flutter/material.dart';
+import 'dart:typed_data';
 
 class EventSample {
+  final String? id;
+  final String? societyId;
   final String title;
   final String date;
   final String time;
@@ -11,8 +14,11 @@ class EventSample {
   final String description;
   final int availableSeats;
   final IconData icon;
+  final Uint8List? posterBytes;
 
   const EventSample({
+    this.id,
+    this.societyId,
     required this.title,
     required this.date,
     required this.time,
@@ -22,6 +28,7 @@ class EventSample {
     required this.description,
     required this.availableSeats,
     required this.icon,
+    this.posterBytes,
   });
 }
 
@@ -39,7 +46,6 @@ const List<EventSample> sampleEvents = [
     availableSeats: 45,
     icon: Icons.computer,
   ),
-
   EventSample(
     title: 'Annual Sports Gala',
     date: '28 December 2026',
@@ -53,7 +59,6 @@ const List<EventSample> sampleEvents = [
     availableSeats: 60,
     icon: Icons.sports_cricket,
   ),
-
   EventSample(
     title: 'Photography Workshop',
     date: '30 December 2026',
@@ -67,7 +72,6 @@ const List<EventSample> sampleEvents = [
     availableSeats: 25,
     icon: Icons.camera_alt,
   ),
-
   EventSample(
     title: 'Musical Night',
     date: '02 January 2027',
